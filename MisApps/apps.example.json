@@ -1,0 +1,46 @@
+{
+  "_comentario": "EJEMPLO. Copia este archivo a apps.json y pon tus apps. 'Carpeta' es relativa a CarpetaRepositorio (appsettings.json). Tipo: web (tiene puerto y se abre), servicio (sin web, se mira por proceso), base (puerto sin web) o enlace (solo abrir una URL). AlIniciar: true = se arranca al iniciar Windows.",
+  "Apps": [
+    {
+      "Id": "mi-web",
+      "Nombre": "Mi App Web",
+      "Descripcion": "Ejemplo de app web que se arranca con un script y se abre en el navegador.",
+      "Icono": "🌐",
+      "Color": "#4f46e5",
+      "Categoria": "Demo",
+      "Tecnologia": "Blazor · .NET",
+      "Tipo": "web",
+      "Carpeta": "RUTA\\A\\TU\\APP",
+      "ScriptArrancar": "arrancar.ps1",
+      "ScriptParar": "parar.ps1",
+      "Puerto": 5000,
+      "Url": "http://localhost:5000",
+      "SoloLocal": true
+    },
+    {
+      "Id": "un-servicio",
+      "Nombre": "Un Servicio",
+      "Descripcion": "Ejemplo de proceso sin web: se controla mirando si su proceso esta vivo.",
+      "Icono": "⚙️",
+      "Color": "#1D4E89",
+      "Categoria": "Demo",
+      "Tecnologia": "Nativo",
+      "Tipo": "servicio",
+      "Carpeta": "RUTA\\A\\TU\\SERVICIO",
+      "ScriptArrancar": "arrancar.ps1",
+      "ScriptParar": "parar.ps1",
+      "ProcesoContiene": "mi_servicio.exe",
+      "Log": "servicio.log"
+    },
+    {
+      "Id": "un-enlace",
+      "Nombre": "Un Enlace",
+      "Descripcion": "Ejemplo de acceso directo: solo abre una URL publicada.",
+      "Icono": "🔗",
+      "Color": "#059669",
+      "Categoria": "Demo",
+      "Tipo": "enlace",
+      "Url": "https://example.com"
+    }
+  ]
+}

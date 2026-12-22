@@ -1,0 +1,18 @@
+# --- TUS apps reales (NO subir; usa apps.example.json como plantilla) ---
+apps.json
+**/apps.json
+
+# --- Compilación .NET ---
+[Bb]in/
+[Oo]bj/
+**/bin/
+**/obj/
+.vs/
+*.user
+
+# --- Logs ---
+**/Logs/
+*.log
+
+# --- Documento de trabajo interno (no forma parte del lanzador) ---
+PROMPT_MisApps_para_otro_Claude.md

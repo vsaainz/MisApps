@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    MisApps: el "repositorio visual" de las apps de Victor.
+    Una sola página (wwwroot/index.html) que enseña todas las apps de apps.json,
+    si están en marcha, y deja arrancarlas, pararlas y abrirlas.
+    Sólo escucha en localhost: arranca procesos del PC, no debe verse desde fuera.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>MisApps</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Los logs de las apps son locales -->
+    <Content Remove="Logs\**" />
+    <None Remove="Logs\**" />
+  </ItemGroup>
+
+</Project>
