@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mis Apps</title>
 <!-- iPhone: «Compartir → Añadir a pantalla de inicio» la deja como una app más (14/12/2026) -->
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -10,310 +10,58 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mis Apps">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#4f46e5">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>">
-<style>
-  :root {
-    --fondo: #f4f5f8; --tarjeta: #ffffff; --borde: #e4e6ec; --texto: #161a23; --suave: #646b7a;
-    --verde: #16a34a; --ambar: #d97706; --gris: #9aa1ae; --rojo: #dc2626; --acento: #4f46e5;
-    --sombra: 0 1px 2px rgba(16,24,40,.05), 0 4px 14px rgba(16,24,40,.06);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --fondo: #0e1117; --tarjeta: #171b24; --borde: #262c38; --texto: #e8eaf0; --suave: #949bab;
-      --verde: #22c55e; --ambar: #f59e0b; --gris: #5d6575; --acento: #818cf8; --sombra: 0 1px 2px rgba(0,0,0,.3); }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.45 "Segoe UI", system-ui, sans-serif; background: var(--fondo); color: var(--texto); }
-  .contenedor { max-width: 1240px; margin: 0 auto; padding: 28px 22px 60px; }
-
-  header { display: flex; gap: 18px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; margin-bottom: 22px; }
-  h1 { margin: 0; font-size: 28px; letter-spacing: -.02em; }
-  .sub { color: var(--suave); margin-top: 4px; }
-  .resumen { display: flex; gap: 10px; flex-wrap: wrap; }
-  .cifra { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 10px 16px; min-width: 110px; box-shadow: var(--sombra); }
-  .cifra b { display: block; font-size: 22px; }
-  .cifra span { color: var(--suave); font-size: 12.5px; }
-
-  .barra { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
-  .buscar { flex: 1; min-width: 220px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); font: inherit; }
-  .chip { border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); padding: 8px 14px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14px; }
-  .chip.activo { background: var(--texto); color: var(--fondo); border-color: var(--texto); }
-
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); margin: 26px 0 10px; }
-  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
-
-  .app { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px; padding: 16px; box-shadow: var(--sombra);
-         display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; transition: transform .12s, box-shadow .12s; }
-  .app:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(16,24,40,.10); }
-  .app::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--color); }
-  .cabeza { display: flex; gap: 12px; align-items: flex-start; }
-  .icono { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 26px; flex: none;
-           background: color-mix(in srgb, var(--color) 16%, transparent); }
-  .titulo { flex: 1; min-width: 0; }
-  .titulo b { font-size: 16.5px; display: block; }
-  .etiquetas { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
-  .etq { font-size: 12px; color: var(--suave); border: 1px solid var(--borde); border-radius: 6px; padding: 1px 7px; }
-  .desc { color: var(--suave); font-size: 14px; margin: 0; flex: 1; }
-
-  .estado { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; white-space: nowrap; }
-  .punto { width: 9px; height: 9px; border-radius: 50%; background: var(--gris); }
-  .enMarcha .punto { background: var(--verde); box-shadow: 0 0 0 0 color-mix(in srgb, var(--verde) 60%, transparent); animation: latido 2s infinite; }
-  .enMarcha .estado { color: var(--verde); }
-  .arrancando .punto { background: var(--ambar); animation: parpadeo 1s infinite; }
-  .arrancando .estado { color: var(--ambar); }
-  .parada .estado { color: var(--suave); }
-  @keyframes latido { 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
-  @keyframes parpadeo { 50% { opacity: .3; } }
-
-  .acciones { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .btn { border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); border-radius: 9px; padding: 7px 12px; cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 600; }
-  .btn:hover:not(:disabled) { border-color: var(--suave); }
-  .btn:disabled { opacity: .45; cursor: default; }
-  .btn.principal { background: var(--acento); border-color: var(--acento); color: #fff; }
-  .btn.parar { color: var(--rojo); }
-  .btn.mini { padding: 7px 9px; font-weight: 500; color: var(--suave); }
-  .empuja { margin-left: auto; }
-  .pie { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: var(--suave); }
-
-  .vacio { color: var(--suave); padding: 30px; text-align: center; }
-  .aviso { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--texto); color: var(--fondo);
-           padding: 10px 18px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
-  .aviso.ver { opacity: 1; }
-
-  dialog { border: 1px solid var(--borde); border-radius: 14px; background: var(--tarjeta); color: var(--texto); width: min(900px, 94vw); padding: 0; }
-  dialog::backdrop { background: rgba(0,0,0,.45); }
-  .dlg-cab { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--borde); }
-  .ajuste { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--borde); }
-  .ajuste:last-child { border-bottom: 0; }
-  .ajuste div { flex: 1; }
-  .ajuste small { display: block; color: var(--suave); font-size: 13px; margin-top: 2px; }
-  .interruptor { width: 46px; height: 26px; border-radius: 999px; border: 0; background: var(--gris); position: relative; cursor: pointer; flex: none; transition: background .15s; }
-  .interruptor::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
-  .interruptor.on { background: var(--verde); }
-  .interruptor.on::after { left: 23px; }
-  .interruptor:disabled { opacity: .5; cursor: wait; }
-  pre { margin: 0; padding: 14px 16px; max-height: 65vh; overflow: auto; font: 12.5px/1.45 Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
-</style>
+<meta name="theme-color" content="#dfe5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121a33" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icono-512.png">
+<link rel="stylesheet" href="/estilos.css?v=1">
 </head>
 <body>
-<div class="contenedor">
-  <header>
-    <div>
-      <h1>🧰 Mis Apps</h1>
-      <div class="sub">Todo lo que tengo montado en <code>D:\REPOSITORIO CLAUDE</code>, en un sitio. Arranca, para y entra.</div>
-    </div>
-    <div class="resumen" id="resumen"></div>
-  </header>
+<!-- En el iPhone, la hora y la batería van en blanco: esta franja oscura las deja leer siempre -->
+<div class="franja-iphone" aria-hidden="true"></div>
 
-  <div class="barra">
-    <input class="buscar" id="buscar" placeholder="Buscar app…" autocomplete="off">
-    <button class="chip activo" data-filtro="todas">Todas</button>
-    <button class="chip" data-filtro="enMarcha">En marcha</button>
-    <button class="chip" data-filtro="parada">Paradas</button>
+<header class="cabecera">
+  <h1>Mis Apps</h1>
+  <div class="buscador">
+    <input id="buscar" type="search" placeholder="Escribe para buscar" aria-label="Buscar una app"
+           autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+    <span class="buscador-pista" id="pista"></span>
   </div>
+</header>
 
-  <div id="lista"><div class="vacio">Cargando…</div></div>
+<main>
+  <!-- Los recuentos son a la vez el título y el filtro por estado -->
+  <div class="recuentos" id="recuentos" role="group" aria-label="Filtrar por estado"></div>
+  <div class="categorias" id="categorias" role="group" aria-label="Filtrar por categoría"></div>
+  <div class="sin-servidor" id="sinServidor" role="alert" hidden>
+    <span>Mis Apps no contesta en el PC. Lo que ves puede no estar al día.</span>
+    <button class="boton" data-accion="reintentar">Reintentar</button>
+  </div>
+  <div id="lista"><p class="vacio">Mirando qué hay encendido…</p></div>
+</main>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite">
+  <span id="avisoTexto"></span><button id="avisoBoton" hidden></button>
 </div>
 
-<div class="aviso" id="aviso"></div>
-
-<dialog id="dlgLog">
-  <div class="dlg-cab"><b id="logTitulo">Log</b>
-    <span><button class="btn mini" id="logRecargar">↻ Recargar</button> <button class="btn mini" onclick="dlgLog.close()">✕</button></span></div>
-  <pre id="logTexto"></pre>
+<!-- Ficha de una app: datos, ajustes y registro -->
+<dialog id="ficha" aria-labelledby="fichaNombre">
+  <div class="ficha-cabecera">
+    <h2 id="fichaNombre"></h2>
+    <button class="boton suave" data-accion="cerrar">Cerrar</button>
+  </div>
+  <div class="ficha-cuerpo">
+    <div id="fichaDatos"></div>
+    <section id="fichaAjustes" hidden>
+      <h3>Ajustes</h3>
+      <div id="ajustesLista"></div>
+    </section>
+    <section id="fichaRegistro">
+      <div class="registro-cabecera"><h3>Registro</h3><button class="boton suave" data-accion="recargarRegistro">Recargar</button></div>
+      <pre id="registroTexto" tabindex="0" aria-label="Últimas líneas del registro"></pre>
+    </section>
+  </div>
 </dialog>
 
-<dialog id="dlgAjustes">
-  <div class="dlg-cab"><b id="ajustesTitulo">Ajustes</b>
-    <button class="btn mini" onclick="dlgAjustes.close()">✕</button></div>
-  <div id="ajustesLista"></div>
-</dialog>
-
-<script>
-  // Estado de la página
-  let lstEstados = [];
-  let strFiltro = "todas";
-  const setOcupadas = new Set();          // apps con una orden en curso
-  const setAbrirAlArrancar = new Set();   // apps que hay que abrir en cuanto respondan
-  let strLogId = "";
-
-  const NOMBRES_ESTADO = { enMarcha: "En marcha", arrancando: "Arrancando…", parada: "Parada", enlace: "Publicada" };
-
-  /** Desde el móvil (otra máquina de la red) «localhost:PUERTO» no sirve: se usa la IP del PC y el
-   *  puerto+1, que Windows redirige a la app (netsh portproxy, ver abrir_red_local.ps1). */
-  function FuncionUrl(strUrl) {
-    const strHost = location.hostname;
-    if (!strUrl || strHost === "localhost" || strHost === "127.0.0.1") return strUrl;
-    return strUrl.replace(/\/\/(localhost|127\.0\.0\.1):(\d+)/, (_, h, p) => `//${strHost}:${Number(p) + 1}`);
-  }
-
-  /** Pide el estado de todas las apps y repinta. */
-  async function FuncionCargar() {
-    try {
-      const respuesta = await fetch("/api/apps");
-      lstEstados = await respuesta.json();
-      // Abrir las que se arrancaron con "Arrancar y abrir" en cuanto respondan
-      for (const e of lstEstados) {
-        if (setAbrirAlArrancar.has(e.app.id) && e.strEstado === "enMarcha") {
-          setAbrirAlArrancar.delete(e.app.id);
-          window.open(FuncionUrl(e.app.url), "_blank");
-        }
-      }
-      FuncionPintar();
-    } catch {
-      document.getElementById("lista").innerHTML = '<div class="vacio">No contesta el servidor de Mis Apps.</div>';
-    }
-  }
-
-  /** Repinta resumen y tarjetas según filtro y búsqueda. */
-  function FuncionPintar() {
-    const lstLocales = lstEstados.filter(e => e.app.tipo !== "enlace");
-    const iEnMarcha = lstLocales.filter(e => e.strEstado === "enMarcha").length;
-    const iCategorias = new Set(lstEstados.map(e => e.app.categoria)).size;
-    document.getElementById("resumen").innerHTML =
-      FuncionCifra(lstEstados.length, "apps y webs") +
-      FuncionCifra(iEnMarcha + " / " + lstLocales.length, "en marcha") +
-      FuncionCifra(iCategorias, "categorías");
-
-    const strTexto = document.getElementById("buscar").value.trim().toLowerCase();
-    const lstVisibles = lstEstados.filter(e =>
-      (strFiltro === "todas" || e.strEstado === strFiltro || (strFiltro === "parada" && e.strEstado === "arrancando")) &&
-      (strTexto === "" || (e.app.nombre + " " + e.app.descripcion + " " + e.app.tecnologia + " " + e.app.categoria).toLowerCase().includes(strTexto)));
-
-    if (lstVisibles.length === 0) { document.getElementById("lista").innerHTML = '<div class="vacio">Ninguna app con ese filtro.</div>'; return; }
-
-    // Agrupar por categoría respetando el orden de apps.json
-    const dicGrupos = new Map();
-    for (const e of lstVisibles) {
-      if (!dicGrupos.has(e.app.categoria)) dicGrupos.set(e.app.categoria, []);
-      dicGrupos.get(e.app.categoria).push(e);
-    }
-    let strHtml = "";
-    for (const [strCategoria, lstGrupo] of dicGrupos) {
-      strHtml += `<h2>${FuncionEscapar(strCategoria)}</h2><div class="rejilla">${lstGrupo.map(FuncionTarjeta).join("")}</div>`;
-    }
-    document.getElementById("lista").innerHTML = strHtml;
-  }
-
-  function FuncionCifra(valor, strTexto) { return `<div class="cifra"><b>${valor}</b><span>${strTexto}</span></div>`; }
-
-  /** HTML de una tarjeta. */
-  function FuncionTarjeta(e) {
-    const a = e.app;
-    const bOcupada = setOcupadas.has(a.id);
-    const bEnlace = a.tipo === "enlace";
-    const bTieneWeb = a.url && a.tipo !== "base" && a.tipo !== "servicio";
-    let strBotones = "";
-
-    if (bEnlace) {
-      strBotones = `<button class="btn principal" onclick="FuncionAbrir('${a.id}')">Abrir web ↗</button>`;
-    } else if (e.strEstado === "enMarcha") {
-      if (bTieneWeb) strBotones += `<button class="btn principal" onclick="FuncionAbrir('${a.id}')">Entrar ↗</button>`;
-      strBotones += `<button class="btn parar" ${bOcupada ? "disabled" : ""} onclick="FuncionOrden('${a.id}','parar')">■ Parar</button>`;
-    } else if (e.strEstado === "arrancando") {
-      strBotones += `<button class="btn" disabled>Arrancando…</button>`;
-      strBotones += `<button class="btn parar" ${bOcupada ? "disabled" : ""} onclick="FuncionOrden('${a.id}','parar')">■ Cancelar</button>`;
-    } else {
-      if (bTieneWeb) strBotones += `<button class="btn principal" ${bOcupada ? "disabled" : ""} onclick="FuncionArrancarYAbrir('${a.id}')">▶ Arrancar y entrar</button>`;
-      else strBotones += `<button class="btn principal" ${bOcupada ? "disabled" : ""} onclick="FuncionOrden('${a.id}','arrancar')">▶ Arrancar</button>`;
-    }
-    if (!bEnlace) {
-      strBotones += `<span class="empuja"></span>`;
-      if ((a.ajustes || []).length) strBotones += `<button class="btn mini" title="Ajustes" onclick="FuncionVerAjustes('${a.id}')">⚙</button>`;
-      strBotones += `<button class="btn mini" title="Ver log"onclick="FuncionVerLog('${a.id}')">📄</button>`;
-      if (e.bCarpetaExiste) strBotones += `<button class="btn mini" title="Abrir carpeta" onclick="FuncionOrden('${a.id}','carpeta')">📁</button>`;
-    }
-
-    const lstEtiquetas = [a.tecnologia, a.puerto ? ":" + a.puerto : "", (a.requiere || []).length ? "necesita " + a.requiere.length : ""].filter(x => x);
-    const strDetalle = bEnlace ? FuncionEscapar(a.url.replace(/^https?:\/\//, ""))
-      : e.dtArrancada ? "desde las " + new Date(e.dtArrancada).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })
-      : FuncionEscapar(a.carpeta.split("\\").slice(-2).join("\\"));
-
-    return `<div class="app ${e.strEstado}" style="--color:${a.color}">
-      <div class="cabeza">
-        <div class="icono">${a.icono}</div>
-        <div class="titulo"><b>${FuncionEscapar(a.nombre)}</b>
-          <div class="etiquetas">${lstEtiquetas.map(t => `<span class="etq">${FuncionEscapar(t)}</span>`).join("")}</div></div>
-      </div>
-      <p class="desc">${FuncionEscapar(a.descripcion)}</p>
-      <div class="pie"><span class="estado"><span class="punto"></span>${NOMBRES_ESTADO[e.strEstado]}</span><span title="${FuncionEscapar(e.strCarpetaCompleta)}">${strDetalle}</span></div>
-      <div class="acciones">${strBotones}</div>
-    </div>`;
-  }
-
-  /** Manda arrancar / parar / abrir carpeta. */
-  async function FuncionOrden(strId, strOrden) {
-    setOcupadas.add(strId); FuncionPintar();
-    try {
-      const respuesta = await fetch(`/api/apps/${strId}/${strOrden}`, { method: "POST", headers: { "X-MisApps": "1" } });
-      const datos = await respuesta.json();
-      FuncionAviso(datos.strMensaje);
-    } catch { FuncionAviso("Algo falló al mandar la orden"); }
-    setOcupadas.delete(strId);
-    await FuncionCargar();
-  }
-
-  function FuncionArrancarYAbrir(strId) { setAbrirAlArrancar.add(strId); FuncionOrden(strId, "arrancar"); }
-  function FuncionAbrir(strId) { const e = lstEstados.find(x => x.app.id === strId); if (e) window.open(FuncionUrl(e.app.url), "_blank"); }
-
-  /** Enseña las últimas líneas del log de la app. */
-  async function FuncionVerLog(strId) {
-    strLogId = strId;
-    const e = lstEstados.find(x => x.app.id === strId);
-    document.getElementById("logTitulo").textContent = "Log · " + (e ? e.app.nombre : strId);
-    document.getElementById("logTexto").textContent = await (await fetch(`/api/apps/${strId}/log`)).text();
-    const dlg = document.getElementById("dlgLog");
-    if (!dlg.open) dlg.showModal();
-    const pre = document.getElementById("logTexto"); pre.scrollTop = pre.scrollHeight;
-  }
-
-  /** Abre el diálogo de ajustes de la app con el estado real de cada interruptor. */
-  async function FuncionVerAjustes(strId) {
-    const e = lstEstados.find(x => x.app.id === strId);
-    document.getElementById("ajustesTitulo").textContent = "⚙ Ajustes · " + (e ? e.app.nombre : strId);
-    const divLista = document.getElementById("ajustesLista");
-    divLista.innerHTML = '<div class="vacio">Leyendo…</div>';
-    const dlg = document.getElementById("dlgAjustes");
-    if (!dlg.open) dlg.showModal();
-    try {
-      const lstAjustes = await (await fetch(`/api/apps/${strId}/ajustes`)).json();
-      divLista.innerHTML = lstAjustes.map(x => `<div class="ajuste">
-          <div><b>${FuncionEscapar(x.ajuste.nombre)}</b>${x.ajuste.admin ? " 🛡" : ""}<small>${FuncionEscapar(x.ajuste.descripcion)}</small></div>
-          <button class="interruptor ${x.bActivo ? "on" : ""}" title="${x.bActivo ? "Activado" : "Desactivado"}"
-            onclick="FuncionCambiarAjuste(this,'${strId}','${x.ajuste.id}',${!x.bActivo})"></button>
-        </div>`).join("");
-    } catch { divLista.innerHTML = '<div class="vacio">No se pudieron leer los ajustes.</div>'; }
-  }
-
-  /** Cambia un ajuste (puede salir la ventana de administrador de Windows) y relee el estado real. */
-  async function FuncionCambiarAjuste(boton, strId, strAjuste, bActivar) {
-    boton.disabled = true;
-    try {
-      const respuesta = await fetch(`/api/apps/${strId}/ajustes/${strAjuste}/${bActivar ? "activar" : "desactivar"}`, { method: "POST", headers: { "X-MisApps": "1" } });
-      FuncionAviso((await respuesta.json()).strMensaje);
-    } catch { FuncionAviso("Algo falló al cambiar el ajuste"); }
-    await FuncionVerAjustes(strId);
-  }
-
-  function FuncionAviso(strTexto) {
-    const aviso = document.getElementById("aviso");
-    aviso.textContent = strTexto; aviso.classList.add("ver");
-    clearTimeout(aviso.temporizador); aviso.temporizador = setTimeout(() => aviso.classList.remove("ver"), 3500);
-  }
-
-  function FuncionEscapar(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-
-  // Eventos
-  document.getElementById("buscar").addEventListener("input", FuncionPintar);
-  document.querySelectorAll("[data-filtro]").forEach(b => b.addEventListener("click", () => {
-    strFiltro = b.dataset.filtro;
-    document.querySelectorAll("[data-filtro]").forEach(x => x.classList.toggle("activo", x === b));
-    FuncionPintar();
-  }));
-  document.getElementById("logRecargar").addEventListener("click", () => FuncionVerLog(strLogId));
-
-  FuncionCargar();
-  setInterval(FuncionCargar, 4000);
-</script>
+<script src="/app.js?v=1"></script>
 </body>
 </html>

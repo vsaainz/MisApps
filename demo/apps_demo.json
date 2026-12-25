@@ -1,0 +1,350 @@
+{
+  "_comentario": "Apps INVENTADAS para servidor_demo.py. «_demo» solo lo entiende la demo: estado inicial, «cae» (se cierra al arrancar) y «error» (la orden falla).",
+  "Apps": [
+    {
+      "Id": "mis-recetas",
+      "Nombre": "Mis Recetas",
+      "Descripcion": "Recetas de casa con lista de la compra, raciones y lo que hay en la despensa.",
+      "Icono": "🍲",
+      "Color": "#c2410c",
+      "Categoria": "Casa",
+      "Tecnologia": "Blazor · MySQL",
+      "Tipo": "web",
+      "Carpeta": "Demo\\mis-recetas",
+      "ScriptArrancar": "arrancar.ps1",
+      "Puerto": 6110,
+      "Url": "http://127.0.0.1:5251/abrir/mis-recetas",
+      "Requiere": [
+        "bd-casa"
+      ],
+      "SoloLocal": true,
+      "AlIniciar": true,
+      "_demo": {
+        "estado": "enMarcha"
+      }
+    },
+    {
+      "Id": "mis-recibos",
+      "Nombre": "Mis Recibos",
+      "Descripcion": "Luz, agua y seguros por mes, con aviso antes de cada vencimiento.",
+      "Icono": "🧾",
+      "Color": "#4f46e5",
+      "Categoria": "Casa",
+      "Tecnologia": "Blazor · MySQL",
+      "Tipo": "web",
+      "Carpeta": "Demo\\mis-recibos",
+      "ScriptArrancar": "arrancar.ps1",
+      "Puerto": 6112,
+      "Url": "http://127.0.0.1:5251/abrir/mis-recibos",
+      "Requiere": [
+        "bd-casa"
+      ],
+      "SoloLocal": true,
+      "_demo": {
+        "estado": "parada"
+      }
+    },
+    {
+      "Id": "huerto",
+      "Nombre": "Huerto del balcón",
+      "Descripcion": "Humedad, riego y calendario de siembra de seis macetas. Avisa si una se queda seca.",
+      "Icono": "🌱",
+      "Color": "#15803d",
+      "Categoria": "Casa",
+      "Tecnologia": "Python · Flask",
+      "Tipo": "web",
+      "Carpeta": "Demo\\huerto",
+      "ScriptArrancar": "arrancar.ps1",
+      "Puerto": 6114,
+      "Url": "http://127.0.0.1:5251/abrir/huerto",
+      "AlIniciar": true,
+      "Ajustes": [
+        {
+          "Id": "riego",
+          "Nombre": "Riego automático",
+          "Descripcion": "Riega solo cuando la tierra baja del 30 % de humedad.",
+          "ScriptEstado": "estado.ps1",
+          "ScriptActivar": "si.ps1",
+          "ScriptDesactivar": "no.ps1",
+          "Admin": false
+        },
+        {
+          "Id": "red",
+          "Nombre": "Regla del firewall",
+          "Descripcion": "Deja que los sensores del balcón hablen con este PC por la red de casa.",
+          "ScriptEstado": "e.ps1",
+          "ScriptActivar": "a.ps1",
+          "ScriptDesactivar": "d.ps1",
+          "Admin": true
+        }
+      ],
+      "_demo": {
+        "estado": "enMarcha"
+      }
+    },
+    {
+      "Id": "bd-casa",
+      "Nombre": "Base de datos de casa",
+      "Descripcion": "MySQL que comparten las recetas y los recibos (puerto 6330).",
+      "Icono": "🗄️",
+      "Color": "#64748b",
+      "Categoria": "Casa",
+      "Tecnologia": "MySQL 8",
+      "Tipo": "base",
+      "Carpeta": "Demo\\bd-casa",
+      "ScriptArrancar": "arrancar.ps1",
+      "Puerto": 6330,
+      "_demo": {
+        "estado": "enMarcha"
+      }
+    },
+    {
+      "Id": "panel-ventas",
+      "Nombre": "Panel de ventas",
+      "Descripcion": "Pedidos, clientes y facturas de la tienda de ejemplo, con el resumen de cada semana.",
+      "Icono": "🎯",
+      "Color": "#6366f1",
+      "Categoria": "Negocio",
+      "Tecnologia": "Blazor · MySQL",
+      "Tipo": "web",
+      "Carpeta": "Demo\\panel-ventas",
+      "ScriptArrancar": "arrancar.ps1",
+      "Puerto": 6120,
+      "Url": "http://127.0.0.1:5251/abrir/panel-ventas",
+      "AlIniciar": true,
+      "_demo": {
+        "estado": "enMarcha"
+      }
+    },
+    {
+      "Id": "presupuestos",
+      "Nombre": "Presupuestos",
+      "Descripcion": "Crea un presupuesto en PDF, lo guarda y apunta si el cliente lo acepta.",
+      "Icono": "📐",
+      "Color": "#0f766e",
+      "Categoria": "Negocio",
+      "Tecnologia": "Blazor · .NET",
+      "Tipo": "web",
+      "Carpeta": "Demo\\presupuestos",
+      "ScriptArrancar": "arrancar.ps1",
+      "Puerto": 6122,
+      "Url": "http://127.0.0.1:5251/abrir/presupuestos",
+      "_demo": {
+        "estado": "parada"
+      }
+    },
+    {
+      "Id": "reservas-servidor",
+      "Nombre": "Servidor de reservas",
+      "Descripcion": "Da los datos a la app de reservas, apuntando a su base de demostración.",
+      "Icono": "🔌",
+      "Color": "#14b8a6",
+      "Categoria": "Reservas de la academia (demo)",
+      "Tecnologia": "gRPC · .NET",
+      "Tipo": "base",
+      "Carpeta": "Demo\\reservas-servidor",
+      "ScriptArrancar": "arrancar.ps1",
+      "Puerto": 6340,
+      "Requiere": [
+        "reservas-bd"
+      ],
+      "_demo": {
+        "estado": "parada"
+      }
+    },
+    {
+      "Id": "reservas-bd",
+      "Nombre": "MySQL demo de reservas",
+      "Descripcion": "Base de datos de demostración con 40 alumnos ficticios.",
+      "Icono": "🗄️",
+      "Color": "#64748b",
+      "Categoria": "Reservas de la academia (demo)",
+      "Tecnologia": "MySQL 8",
+      "Tipo": "base",
+      "Carpeta": "Demo\\reservas-bd",
+      "ScriptArrancar": "arrancar.ps1",
+      "Puerto": 6341,
+      "_demo": {
+        "estado": "parada"
+      }
+    },
+    {
+      "Id": "reservas",
+      "Nombre": "Gestión de reservas de la academia",
+      "Descripcion": "Aulas, profesores y horarios en modo demo, con recordatorio por correo.",
+      "Icono": "📅",
+      "Color": "#10b981",
+      "Categoria": "Reservas de la academia (demo)",
+      "Tecnologia": "Blazor · gRPC",
+      "Tipo": "web",
+      "Carpeta": "Demo\\reservas",
+      "ScriptArrancar": "arrancar.ps1",
+      "Puerto": 6124,
+      "Url": "http://127.0.0.1:5251/abrir/reservas",
+      "Requiere": [
+        "reservas-servidor"
+      ],
+      "_demo": {
+        "estado": "parada"
+      }
+    },
+    {
+      "Id": "podcast",
+      "Nombre": "Taller de pódcast",
+      "Descripcion": "Graba, corta silencios y deja el episodio listo para publicar.",
+      "Icono": "🎙️",
+      "Color": "#dc2626",
+      "Categoria": "Contenido",
+      "Tecnologia": "Python · FFmpeg",
+      "Tipo": "web",
+      "Carpeta": "Demo\\podcast",
+      "ScriptArrancar": "arrancar.ps1",
+      "Puerto": 6130,
+      "Url": "http://127.0.0.1:5251/abrir/podcast",
+      "_demo": {
+        "estado": "enMarcha"
+      }
+    },
+    {
+      "Id": "miniaturas",
+      "Nombre": "Miniaturas",
+      "Descripcion": "Genera portadas a partir de una plantilla y las guarda por serie.",
+      "Icono": "🎬",
+      "Color": "#3b82f6",
+      "Categoria": "Contenido",
+      "Tecnologia": "Blazor · .NET",
+      "Tipo": "web",
+      "Carpeta": "Demo\\miniaturas",
+      "ScriptArrancar": "arrancar.ps1",
+      "Puerto": 6132,
+      "Url": "http://127.0.0.1:5251/abrir/miniaturas",
+      "_demo": {
+        "estado": "parada"
+      }
+    },
+    {
+      "Id": "traductor",
+      "Nombre": "Traductor de subtítulos",
+      "Descripcion": "Traduce archivos de subtítulos en este PC. En la demo se cierra nada más arrancar.",
+      "Icono": "💬",
+      "Color": "#0ea5e9",
+      "Categoria": "Contenido",
+      "Tecnologia": "Python",
+      "Tipo": "web",
+      "Carpeta": "Demo\\traductor",
+      "ScriptArrancar": "arrancar.ps1",
+      "Puerto": 6134,
+      "Url": "http://127.0.0.1:5251/abrir/traductor",
+      "_demo": {
+        "estado": "parada",
+        "cae": true
+      }
+    },
+    {
+      "Id": "copias",
+      "Nombre": "Copias de seguridad",
+      "Descripcion": "Copia las carpetas importantes al disco externo cada noche y comprueba que se pueden abrir.",
+      "Icono": "💾",
+      "Color": "#1d4e89",
+      "Categoria": "Utilidades",
+      "Tecnologia": "PowerShell",
+      "Tipo": "servicio",
+      "Carpeta": "Demo\\copias",
+      "ScriptArrancar": "arrancar.ps1",
+      "ProcesoContiene": "copias*bucle.py",
+      "AlIniciar": true,
+      "_demo": {
+        "estado": "enMarcha"
+      }
+    },
+    {
+      "Id": "proyector",
+      "Nombre": "Proyector sin cables",
+      "Descripcion": "Muestra la pantalla de la tableta en este PC. Enciéndelo y, en la tableta: Ajustes, Pantalla, Compartir, y elige «PC del salón». Las dos cosas tienen que estar en el mismo wifi y con la regla del firewall activada en Ajustes. Para grabarlo, captura la ventana «Proyector sin cables».",
+      "Icono": "🪞",
+      "Color": "#111827",
+      "Categoria": "Utilidades",
+      "Tecnologia": "Nativo",
+      "Tipo": "servicio",
+      "Carpeta": "Demo\\proyector",
+      "ScriptArrancar": "arrancar.ps1",
+      "ProcesoContiene": "proyector*bucle.py",
+      "Ajustes": [
+        {
+          "Id": "fw",
+          "Nombre": "Regla del firewall",
+          "Descripcion": "Permite que la tableta encuentre el PC.",
+          "ScriptEstado": "e.ps1",
+          "ScriptActivar": "a.ps1",
+          "ScriptDesactivar": "d.ps1",
+          "Admin": true
+        }
+      ],
+      "_demo": {
+        "estado": "parada"
+      }
+    },
+    {
+      "Id": "avisos",
+      "Nombre": "Avisos al móvil",
+      "Descripcion": "Manda un aviso cuando acaba una tarea larga.",
+      "Icono": "🔔",
+      "Color": "#7c3aed",
+      "Categoria": "Utilidades",
+      "Tecnologia": "Python",
+      "Tipo": "servicio",
+      "Carpeta": "Demo\\avisos",
+      "ScriptArrancar": "arrancar.ps1",
+      "ProcesoContiene": "avisos*bucle.py",
+      "_demo": {
+        "estado": "enMarcha"
+      }
+    },
+    {
+      "Id": "impresora",
+      "Nombre": "Impresora 3D",
+      "Descripcion": "Cola de piezas y tiempo que falta. En la demo no encuentra su carpeta.",
+      "Icono": "🧊",
+      "Color": "#f59e0b",
+      "Categoria": "Utilidades",
+      "Tecnologia": "Python · Flask",
+      "Tipo": "web",
+      "Carpeta": "Demo\\impresora",
+      "ScriptArrancar": "arrancar.ps1",
+      "Puerto": 6140,
+      "Url": "http://127.0.0.1:5251/abrir/impresora",
+      "_demo": {
+        "estado": "parada",
+        "error": "No encuentro la carpeta C:\\Demo\\impresora"
+      }
+    },
+    {
+      "Id": "web-huertos",
+      "Nombre": "huertosdebalcon.example",
+      "Descripcion": "La web publicada con las guías de cultivo.",
+      "Icono": "🪴",
+      "Color": "#84cc16",
+      "Categoria": "Webs",
+      "Tecnologia": "WordPress",
+      "Tipo": "enlace",
+      "Url": "https://huertosdebalcon.example",
+      "_demo": {
+        "estado": "enlace"
+      }
+    },
+    {
+      "Id": "web-academia",
+      "Nombre": "academia-ejemplo.example",
+      "Descripcion": "La página de la academia de demostración.",
+      "Icono": "🎒",
+      "Color": "#f97316",
+      "Categoria": "Webs",
+      "Tecnologia": "HTML y CSS",
+      "Tipo": "enlace",
+      "Url": "https://academia-ejemplo.example",
+      "_demo": {
+        "estado": "enlace"
+      }
+    }
+  ]
+}
