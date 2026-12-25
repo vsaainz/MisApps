@@ -1,10 +1,10 @@
 # Mis Apps — lanzador visual de aplicaciones
 
-Un **panel web** (en `http://localhost:5050`) que reúne todas tus aplicaciones locales en un sitio: las ves en un cuadro de interruptores y las **arrancas, paras y abres** con un clic, sin acordarte de rutas, puertos ni scripts. Pensado para quien tiene muchos proyectos en el PC (webs, servicios, accesos directos) y quiere un único mando a distancia.
+Un **panel web** (en `http://localhost:5050`) que reúne todas tus aplicaciones locales en un sitio: las ves de un vistazo, con su emoji y su color, y las **arrancas, paras y abres** con un clic, sin acordarte de rutas, puertos ni scripts. Pensado para quien tiene muchos proyectos en el PC (webs, servicios, accesos directos) y quiere un único mando a distancia.
 
 Hecho en **.NET (ASP.NET Core)**. Toda la configuración es un archivo JSON: añadir una app es copiar un bloque.
 
-![Apps encendidas arriba, en amarillo, y apagadas debajo](docs/img/inicio.png)
+![Apps encendidas arriba, cada una con su color, y apagadas debajo](docs/img/inicio.png)
 
 | Buscar y encender | En el móvil |
 |---|---|
@@ -22,9 +22,9 @@ Hecho en **.NET (ASP.NET Core)**. Toda la configuración es un archivo JSON: añ
 
 ## ¿Qué hace?
 
-- Muestra tus apps como **teclas de un cuadro de interruptores**: lo encendido, arriba y en amarillo; lo apagado, debajo y por categorías.
+- Muestra tus apps con su **emoji**: las encendidas, arriba y con su color; las apagadas, debajo y por categorías.
 - Se busca **escribiendo directamente**, e Intro entra en la app (o la enciende y entra).
-- Cada tecla sabe **arrancar**, **parar** y **abrir** su app, y te dice si está **encendida**.
+- Cada app se **arranca** con ▶️, se **para** con ⏹️ y se **abre** con un clic.
 - Soporta cuatro tipos de entrada:
   - **web** — tiene puerto y se abre en el navegador.
   - **servicio** — sin web; se vigila por su proceso.

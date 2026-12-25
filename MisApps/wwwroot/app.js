@@ -1,4 +1,4 @@
-// Mis Apps: pinta el cuadro de interruptores y manda las órdenes a la API (ver Program.cs).
+// Mis Apps: pinta las apps y manda las órdenes a la API (ver Program.cs).
 "use strict";
 
 // ---------- Estado de la página ----------
@@ -21,7 +21,6 @@ const I_ESPERA_NORMAL = 4000;            // cada cuánto se mira el estado (ms)
 const I_ESPERA_ARRANCANDO = 2000;        // lo mismo, si hay algo encendiéndose
 const I_MARGEN_FALLO = 20000;            // si se cierra y en este tiempo no contesta, se da por fallida
 const NOMBRES_ESTADO = { enMarcha: "Encendida", arrancando: "Encendiéndose", parada: "Apagada", enlace: "Publicada" };
-const PALABRAS_SIN_SIGLA = new Set(["de", "del", "la", "el", "los", "las", "y", "en", "al", "a"]);
 
 const FuncionEl = strId => document.getElementById(strId);
 const FuncionBuscarApp = strId => lstEstados.find(e => e.app.id === strId);
@@ -51,26 +50,6 @@ function FuncionTieneWeb(e) { return !!FuncionUrl(e.app.url) && e.app.tipo !== "
 function FuncionEstado(e) {
   if (e.strEstado === "parada" && (dicEsperando.has(e.app.id) || setEncendiendo.has(e.app.id))) return "arrancando";
   return e.strEstado;
-}
-
-/** Siglas de la tecla. Si varias coinciden (Mis Finanzas, Mis Fotos) se añade la primera letra que las distingue: MFi, MFo. */
-function FuncionSiglas(lstApps) {
-  const dicGrupos = new Map(), dicSiglas = new Map();
-  for (const a of lstApps) {
-    const lst = String(a.nombre).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-    const lstUtiles = lst.filter(p => !PALABRAS_SIN_SIGLA.has(p.toLowerCase()));
-    const p = lstUtiles.length ? lstUtiles : lst.length ? lst : ["?"];
-    const bVarias = p.length > 1;
-    const strSiglas = bVarias ? (p[0][0] + p[1][0]).toUpperCase() : p[0][0].toUpperCase() + p[0].slice(1, 2);
-    dicGrupos.set(strSiglas, [...(dicGrupos.get(strSiglas) || []), { strId: a.id, strResto: bVarias ? p[1].slice(1) : p[0].slice(2) }]);
-  }
-  for (const [strSiglas, lst] of dicGrupos) {
-    if (lst.length === 1) { dicSiglas.set(lst[0].strId, strSiglas); continue; }
-    let iLetra = 0;
-    while (iLetra < 12 && new Set(lst.map(x => x.strResto[iLetra])).size < lst.length) iLetra++;
-    lst.forEach((x, i) => dicSiglas.set(x.strId, strSiglas + (iLetra < 12 ? x.strResto[iLetra] ?? "" : i + 1)));
-  }
-  return dicSiglas;
 }
 
 function FuncionDesde(e) {
@@ -176,7 +155,6 @@ function FuncionFiltrar() {
 function FuncionPintar() {
   if (!bCargado) return;
   const { lstVisibles, destino } = FuncionFiltrar();
-  const dicSiglas = FuncionSiglas(lstEstados.map(e => e.app));
 
   // Recuentos y categorías
   const iEncendidas = lstEstados.filter(e => e.strEstado === "enMarcha").length;
@@ -207,19 +185,19 @@ function FuncionPintar() {
 
   let strHtml = "";
   if (lstLuces.length) strHtml += `<section class="placa" aria-label="Encendidas" style="--columnas:${FuncionColumnas(lstWebs.length, 290)};--columnas-detras:${FuncionColumnas(lstDetras.length, 290)}">
-    ${lstWebs.length ? `<div class="ventanas">${lstWebs.map(e => FuncionLuz(e, dicSiglas, destino)).join("")}</div>` : ""}
-    ${lstDetras.length ? `<div class="ventanas">${lstDetras.map(e => FuncionLuzDetras(e, dicSiglas, destino)).join("")}</div>` : ""}</section>`;
-  else if (bSinFiltros || strFiltro === "encendidas" && !lstVisibles.length && iEncendidas === 0) strHtml += '<p class="placa-apagada">Todo apagado. Pulsa una tecla para encender una app.</p>';
+    ${lstWebs.length ? `<div class="ventanas">${lstWebs.map(e => FuncionLuz(e, destino)).join("")}</div>` : ""}
+    ${lstDetras.length ? `<div class="ventanas">${lstDetras.map(e => FuncionLuzDetras(e, destino)).join("")}</div>` : ""}</section>`;
+  else if (bSinFiltros || strFiltro === "encendidas" && !lstVisibles.length && iEncendidas === 0) strHtml += '<p class="placa-apagada">Todo apagado. Pulsa ▶️ para arrancar una app.</p>';
 
   if (lstApagadas.length) {
     // Por categoría, en el orden de apps.json
     const dicGrupos = new Map();
     for (const e of lstApagadas) dicGrupos.set(e.app.categoria, [...(dicGrupos.get(e.app.categoria) || []), e]);
     strHtml += `<section class="apagadas" aria-label="Apagadas">${[...dicGrupos].map(([strNombre, lst]) =>
-      `<div class="grupo"><h2>${FuncionEscapar(strNombre)}</h2>${lst.map(e => FuncionFila(e, dicSiglas, destino)).join("")}</div>`).join("")}</section>`;
+      `<div class="grupo"><h2>${FuncionEscapar(strNombre)}</h2>${lst.map(e => FuncionFila(e, destino)).join("")}</div>`).join("")}</section>`;
   }
   if (lstPublicadas.length) strHtml += `<section class="publicadas"><h2>Webs publicadas</h2>${lstPublicadas.map(e =>
-    `<a class="publicada ${e === destino ? "destino" : ""}" href="${FuncionEscapar(FuncionUrl(e.app.url))}" target="_blank" rel="noopener" data-foco="abrir-${FuncionEscapar(e.app.id)}"><b>${FuncionEscapar(e.app.nombre)}</b><span>${FuncionEscapar(e.app.descripcion)}</span></a>`).join("")}</section>`;
+    `<a class="publicada ${e === destino ? "destino" : ""}" href="${FuncionEscapar(FuncionUrl(e.app.url))}" target="_blank" rel="noopener" data-foco="abrir-${FuncionEscapar(e.app.id)}"><b>${FuncionEscapar(e.app.icono)} ${FuncionEscapar(e.app.nombre)}</b><span>${FuncionEscapar(e.app.descripcion)}</span></a>`).join("")}</section>`;
   if (!lstVisibles.length && strHtml === "") strHtml = `<p class="vacio">Ninguna app coincide.<br><button class="enlace" data-accion="limpiar">Quitar búsqueda y filtros</button></p>`;
 
   FuncionCambiarHtml("lista", strHtml);
@@ -242,14 +220,19 @@ function FuncionColumnas(iCuantas, iAnchoMinimo) {
   return Math.max(1, Math.ceil(iCuantas / Math.ceil(iCuantas / iCaben)) || 1);
 }
 
-/** La tecla de una app: enseña las siglas y el estado, y enciende o apaga. */
-function FuncionTecla(e, dicSiglas) {
-  const strId = FuncionEscapar(e.app.id), strNombre = FuncionEscapar(e.app.nombre);
-  const strEstado = FuncionEstado(e), bPorParar = strPorParar === e.app.id;
-  const strQueHace = bPorParar ? "Pulsa otra vez para apagar" : strEstado === "parada" ? "Encender" : strEstado === "arrancando" ? "Cancelar" : "Apagar";
+/** El emoji de la app (Icono de apps.json). */
+function FuncionIcono(e) { return `<span class="icono" aria-hidden="true">${FuncionEscapar(e.app.icono || "📦")}</span>`; }
+
+/** Color de la app (Color de apps.json), solo si es un #rrggbb: va dentro de un style. */
+function FuncionColor(e) { return /^#[0-9a-f]{6}$/i.test(e.app.color || "") ? ` style="--app:${e.app.color}"` : ""; }
+
+/** Botón de arrancar ▶️ o parar ⏹️. */
+function FuncionMando(e) {
+  const strId = FuncionEscapar(e.app.id), strEstado = FuncionEstado(e), bPorParar = strPorParar === e.app.id;
+  const strQueHace = strEstado === "parada" ? "Arrancar" : strEstado === "arrancando" ? "Cancelar" : "Parar";
   const bOcupada = setOcupadas.has(e.app.id) && !setEncendiendo.has(e.app.id);
-  return `<button class="tecla ${bPorParar ? "por-parar" : ""}" role="switch" aria-checked="${strEstado === "enMarcha"}" aria-label="${strNombre}"
-    title="${strQueHace}" data-accion="tecla" data-id="${strId}" data-foco="tecla-${strId}" ${bOcupada ? 'aria-disabled="true"' : ""}><span>${FuncionEscapar(dicSiglas.get(e.app.id))}</span></button>`;
+  return `<button class="mando ${bPorParar ? "por-parar" : ""}" aria-label="${bPorParar ? "Pulsa otra vez para parar" : strQueHace} ${FuncionEscapar(e.app.nombre)}"
+    title="${bPorParar ? "Pulsa otra vez para parar" : strQueHace}" data-accion="tecla" data-id="${strId}" data-foco="tecla-${strId}" ${bOcupada ? 'aria-disabled="true"' : ""}><span aria-hidden="true">${bOcupada ? "⏳" : strEstado === "parada" ? "▶️" : "⏹️"}</span>${bPorParar ? "<b>¿Parar?</b>" : ""}</button>`;
 }
 
 function FuncionBotonFicha(e) { return `<button class="enlace menor" data-accion="ficha" data-id="${FuncionEscapar(e.app.id)}" data-foco="ficha-${FuncionEscapar(e.app.id)}" aria-label="Detalles de ${FuncionEscapar(e.app.nombre)}">Detalles</button>`; }
@@ -258,19 +241,19 @@ function FuncionBotonFicha(e) { return `<button class="enlace menor" data-accion
 function FuncionPie(e) {
   if (strPorParar === e.app.id) {
     const lstUsan = FuncionLaUsan(e.app.id);
-    return `<b>${lstUsan.length ? `La usa ${FuncionEscapar(FuncionLista(lstUsan))}. ` : ""}Pulsa otra vez para apagarla</b>`;
+    return `<b>${lstUsan.length ? `La usa ${FuncionEscapar(FuncionLista(lstUsan))}. ` : ""}Pulsa otra vez para pararla</b>`;
   }
-  if (setOcupadas.has(e.app.id)) return "Apagando…";
+  if (setOcupadas.has(e.app.id)) return "Parando…";
   return FuncionDesde(e) || "Encendida";
 }
 
 /** Ventana grande: app encendida con página. Toda ella es el enlace para entrar. */
-function FuncionLuz(e, dicSiglas, destino) {
+function FuncionLuz(e, destino) {
   // «SoloLocal» es opcional: hoy la API no lo manda y todo funciona igual
   const bNoDesdeAqui = e.app.soloLocal === true && !FuncionEsteEquipo();
   const strNombre = FuncionEscapar(e.app.nombre);
-  return `<article class="luz ${e === destino ? "destino" : ""}">
-    <div class="luz-alto">${FuncionTecla(e, dicSiglas)}${bNoDesdeAqui ? "" : '<span class="luz-boton" aria-hidden="true">Entrar</span>'}</div>
+  return `<article class="luz ${e === destino ? "destino" : ""}"${FuncionColor(e)}>
+    <div class="luz-alto">${FuncionIcono(e)}<div class="luz-mandos">${FuncionMando(e)}${bNoDesdeAqui ? "" : '<span class="luz-boton" aria-hidden="true">Entrar</span>'}</div></div>
     <h2>${bNoDesdeAqui ? strNombre : `<a class="luz-entrar" href="${FuncionEscapar(FuncionUrl(e.app.url))}" target="_blank" rel="noopener" aria-label="Entrar en ${strNombre}" data-foco="abrir-${FuncionEscapar(e.app.id)}">${strNombre}</a>`}</h2>
     <p>${FuncionEscapar(e.app.descripcion)}</p>
     <div class="luz-pie"><span>${bNoDesdeAqui && strPorParar !== e.app.id ? "Solo se abre en el PC" : FuncionPie(e)}</span>${FuncionBotonFicha(e)}</div>
@@ -278,13 +261,13 @@ function FuncionLuz(e, dicSiglas, destino) {
 }
 
 /** Ventana baja: servicio o base de datos en marcha, sin página que abrir. */
-function FuncionLuzDetras(e, dicSiglas, destino) {
-  return `<article class="luz detras ${e === destino ? "destino" : ""}">${FuncionTecla(e, dicSiglas)}
-    <div class="cuerpo"><h2>${FuncionEscapar(e.app.nombre)}</h2><div class="luz-pie"><span>${FuncionPie(e)}</span>${FuncionBotonFicha(e)}</div></div></article>`;
+function FuncionLuzDetras(e, destino) {
+  return `<article class="luz detras ${e === destino ? "destino" : ""}"${FuncionColor(e)}>${FuncionIcono(e)}
+    <div class="cuerpo"><h2>${FuncionEscapar(e.app.nombre)}</h2><div class="luz-pie"><span>${FuncionPie(e)}</span>${FuncionBotonFicha(e)}</div></div>${FuncionMando(e)}</article>`;
 }
 
 /** Fila de una app apagada, encendiéndose o que ha fallado. */
-function FuncionFila(e, dicSiglas, destino) {
+function FuncionFila(e, destino) {
   const strId = FuncionEscapar(e.app.id), strEstado = FuncionEstado(e), strFallo = dicFallos.get(e.app.id);
   let strTexto = `<p>${FuncionEscapar(e.app.descripcion)}</p>`;
   let strAcciones = "";
@@ -292,16 +275,15 @@ function FuncionFila(e, dicSiglas, destino) {
     // Si antes tiene que encenderse otra app, se dice cuál
     const lstAntes = (e.app.requiere || []).map(FuncionBuscarApp).filter(x => x && x.strEstado !== "enMarcha").map(x => x.app.nombre);
     strTexto = `<p>${lstAntes.length && e.strEstado === "parada" ? `Encendiendo antes ${FuncionEscapar(FuncionLista(lstAntes))}…` : setAbrirAlArrancar.has(e.app.id) ? "Encendiéndose. Se abrirá sola cuando conteste." : "Encendiéndose…"}</p>`;
-    strAcciones = `<button class="enlace" data-accion="cancelar" data-id="${strId}" data-foco="entrar-${strId}">Cancelar</button>`;
   } else {
     if (strFallo) strTexto = `<p class="fallo">No se ha encendido. ${FuncionEscapar(strFallo)}</p>`;
     if (FuncionTieneWeb(e) && !(e.app.soloLocal === true && !FuncionEsteEquipo()))
-      strAcciones = `<button class="enlace" data-accion="encenderYEntrar" data-id="${strId}" data-foco="entrar-${strId}">${strFallo ? "Probar otra vez" : "Encender y entrar"}</button>`;
-    else strAcciones = `<button class="enlace" data-accion="encender" data-id="${strId}" data-foco="entrar-${strId}">${strFallo ? "Probar otra vez" : "Encender"}</button>`;
+      strAcciones = `<button class="enlace" data-accion="encenderYEntrar" data-id="${strId}" data-foco="entrar-${strId}">${strFallo ? "Probar otra vez" : "Arrancar y entrar"}</button>`;
+    else if (strFallo) strAcciones = `<button class="enlace" data-accion="encender" data-id="${strId}" data-foco="entrar-${strId}">Probar otra vez</button>`;
     if (strFallo) strAcciones += `<button class="enlace" data-accion="registro" data-id="${strId}" data-foco="registro-${strId}">Ver registro</button>`;
   }
-  return `<article class="fila ${strEstado} ${e === destino ? "destino" : ""}">${FuncionTecla(e, dicSiglas)}
-    <div class="cuerpo"><h3>${FuncionEscapar(e.app.nombre)}</h3>${strTexto}<div class="acciones">${strAcciones}${FuncionBotonFicha(e)}</div></div></article>`;
+  return `<article class="fila ${strEstado} ${e === destino ? "destino" : ""}">${FuncionIcono(e)}
+    <div class="cuerpo"><h3>${FuncionEscapar(e.app.nombre)}</h3>${strTexto}<div class="acciones">${strAcciones}${FuncionBotonFicha(e)}</div></div>${FuncionMando(e)}</article>`;
 }
 
 // ---------- Órdenes ----------
@@ -358,7 +340,7 @@ function FuncionVerboIntro(e) {
   if (strEstado === "enlace") return `Abrir ${strNombre}`;
   if (strEstado === "enMarcha") return (FuncionTieneWeb(e) ? "Entrar en " : "Ver ") + strNombre;
   if (strEstado === "arrancando") return `Ver ${strNombre}`;
-  return (FuncionTieneWeb(e) ? "Encender y entrar en " : "Encender ") + strNombre;
+  return (FuncionTieneWeb(e) ? "Arrancar y entrar en " : "Arrancar ") + strNombre;
 }
 function FuncionIntro() {
   const { destino: e } = FuncionFiltrar();
@@ -392,7 +374,7 @@ function FuncionPintarFicha() {
   const e = FuncionBuscarApp(strFichaId);
   if (!e) return;
   const a = e.app, strId = FuncionEscapar(a.id), strEstado = FuncionEstado(e), strFallo = dicFallos.get(a.id), lstUsan = FuncionLaUsan(a.id);
-  FuncionEl("fichaNombre").textContent = a.nombre;
+  FuncionEl("fichaNombre").textContent = `${a.icono || "📦"} ${a.nombre}`;
   const lstDatos = [
     ["Estado", NOMBRES_ESTADO[strEstado] + (strEstado === "enMarcha" && FuncionDesde(e) ? ", " + FuncionDesde(e).replace(/^D/, "d") : "")],
     ["Dirección", FuncionTieneWeb(e) ? FuncionUrl(a.url) : ""],
@@ -406,9 +388,9 @@ function FuncionPintarFicha() {
   let strBotones = "";
   const bWeb = FuncionTieneWeb(e) && !(a.soloLocal === true && !FuncionEsteEquipo());
   if (strEstado === "enMarcha") strBotones = (bWeb ? `<a class="boton" href="${FuncionEscapar(FuncionUrl(a.url))}" target="_blank" rel="noopener" data-foco="b1">Entrar</a>` : "")
-    + `<button class="boton suave" data-accion="tecla" data-id="${strId}" data-foco="b2" ${setOcupadas.has(a.id) ? 'aria-disabled="true"' : ""}>${strPorParar === a.id ? "Pulsa otra vez para apagar" : "Apagar"}</button>`;
-  else if (strEstado === "arrancando") strBotones = `<button class="boton suave" data-accion="cancelar" data-id="${strId}" data-foco="b2">Cancelar</button>`;
-  else strBotones = `<button class="boton" data-accion="${bWeb ? "encenderYEntrar" : "encender"}" data-id="${strId}" data-foco="b1">${bWeb ? "Encender y entrar" : "Encender"}</button>`;
+    + `<button class="boton suave" data-accion="tecla" data-id="${strId}" data-foco="b2" ${setOcupadas.has(a.id) ? 'aria-disabled="true"' : ""}>${strPorParar === a.id ? "⏹️ Pulsa otra vez para parar" : "⏹️ Parar"}</button>`;
+  else if (strEstado === "arrancando") strBotones = `<button class="boton suave" data-accion="cancelar" data-id="${strId}" data-foco="b2">⏹️ Cancelar</button>`;
+  else strBotones = `<button class="boton" data-accion="${bWeb ? "encenderYEntrar" : "encender"}" data-id="${strId}" data-foco="b1">▶️ ${bWeb ? "Arrancar y entrar" : "Arrancar"}</button>`;
   if (e.bCarpetaExiste) strBotones += `<button class="boton suave" data-accion="carpeta" data-id="${strId}" data-foco="b3">${FuncionEsteEquipo() ? "Abrir carpeta" : "Abrir carpeta en el PC"}</button>`;
   FuncionCambiarHtml("fichaDatos", `<p>${FuncionEscapar(a.descripcion)}</p>
     ${strFallo ? `<p class="fallo">No se ha encendido. ${FuncionEscapar(strFallo)}</p>` : ""}
@@ -438,7 +420,7 @@ async function FuncionLeerAjustes(strId) {
     if (!respuesta.ok) throw new Error();
     strHtml = (await respuesta.json()).map(x => `<div class="ajuste">
       <div><b>${FuncionEscapar(x.ajuste.nombre)}</b><small>${FuncionEscapar(x.ajuste.descripcion)}${x.ajuste.admin ? " Windows pedirá permiso de administrador en el PC." : ""}</small></div>
-      <button class="tecla" role="switch" aria-checked="${!!x.bActivo}" aria-label="${FuncionEscapar(x.ajuste.nombre)}" data-accion="ajuste"
+      <button class="interruptor" role="switch" aria-checked="${!!x.bActivo}" aria-label="${FuncionEscapar(x.ajuste.nombre)}" data-accion="ajuste"
         data-id="${FuncionEscapar(strId)}" data-ajuste="${FuncionEscapar(x.ajuste.id)}"><span>${x.bActivo ? "Sí" : "No"}</span></button></div>`).join("");
   } catch { strHtml = "<p>No se han podido leer los ajustes.</p>"; }
   if (strId === strFichaId) FuncionEl("ajustesLista").innerHTML = strHtml;

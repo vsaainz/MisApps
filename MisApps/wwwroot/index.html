@@ -10,17 +10,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mis Apps">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#dfe5f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121a33" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="/icono-512.png">
-<link rel="stylesheet" href="/estilos.css?v=1">
+<meta name="theme-color" content="#f4f4f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151515" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>">
+<link rel="stylesheet" href="/estilos.css?v=2">
 </head>
 <body>
 <!-- En el iPhone, la hora y la batería van en blanco: esta franja oscura las deja leer siempre -->
 <div class="franja-iphone" aria-hidden="true"></div>
 
 <header class="cabecera">
-  <h1>Mis Apps</h1>
+  <h1><span aria-hidden="true">🧰</span> Mis Apps</h1>
   <div class="buscador">
     <input id="buscar" type="search" placeholder="Escribe para buscar" aria-label="Buscar una app"
            autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
@@ -62,6 +62,6 @@
   </div>
 </dialog>
 
-<script src="/app.js?v=1"></script>
+<script src="/app.js?v=2"></script>
 </body>
 </html>

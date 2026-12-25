@@ -1,20 +1,16 @@
-/* Mis Apps: el cuadro de interruptores de la casa.
-   Amarillo = encendido, y solo eso. Lo apagado no lleva color. Azul = se puede pulsar. Rojo = ha fallado o se va a parar. */
+/* Mis Apps. La página es neutra: el color lo pone cada app (su «Color» de apps.json) cuando está encendida.
+   Lo apagado no lleva color. Rojo = ha fallado o se va a parar. */
 :root {
   color-scheme: light dark;
   /* Colores */
-  --pared: #dfe5f0;          /* fondo */
-  --pared-clara: #f3f6fb;    /* teclas apagadas, buscador, ficha */
-  --junta: #bcc6d9;          /* líneas */
-  --tinta: #17203b;          /* texto */
-  --tinta-suave: #4b5677;    /* texto secundario */
-  --luz: #ffc62b;            /* encendida */
-  --luz-baja: #ffdf8a;       /* encendida, sin página que abrir */
-  --sobre-luz: #17203b;      /* texto sobre amarillo */
-  --sobre-luz-suave: #4d4526;
-  --azul: #2743b8;           /* acciones y foco */
-  --rojo: #b0203f;           /* fallo */
-  --sombra-tecla: #b3bed4;
+  --pared: #f4f4f4;          /* fondo */
+  --pared-clara: #ffffff;    /* buscador, ficha, botones */
+  --junta: #d2d2d2;          /* líneas */
+  --tinta: #1b1b1b;          /* texto */
+  --tinta-suave: #595959;    /* texto secundario */
+  --accion: #1b1b1b;           /* acciones y foco */
+  --rojo: #b3202c;           /* fallo */
+  --tinte: 20%;              /* cuánto color de la app lleva su ventana */
   /* Letra: rótulo de cuadro eléctrico (Windows / iPhone) */
   --rotulo: "Franklin Gothic Medium", "Avenir Next", "Helvetica Neue", sans-serif;
   --texto: "Segoe UI", -apple-system, system-ui, sans-serif;
@@ -24,8 +20,8 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --pared: #121a33; --pared-clara: #202b4e; --junta: #36436c; --tinta: #edf1fb; --tinta-suave: #a9b4d3;
-    --azul: #a9bcff; --rojo: #ff9aa9; --sombra-tecla: #0a1024;
+    --pared: #151515; --pared-clara: #262626; --junta: #444444; --tinta: #f2f2f2; --tinta-suave: #b5b5b5;
+    --accion: #f2f2f2; --rojo: #ff8f8f; --tinte: 34%;
   }
 }
 
@@ -37,10 +33,9 @@ h1, h2, h3 { font-family: var(--rotulo); font-weight: 500; }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 a { touch-action: manipulation; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
-.luz :focus-visible, .luz-entrar:focus-visible::after { outline-color: var(--sobre-luz); }
+:focus-visible { outline: 3px solid var(--accion); outline-offset: 3px; }
 
-.franja-iphone { position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top); background: #17203b; z-index: 6; }
+.franja-iphone { position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top); background: #151515; z-index: 6; }
 
 /* ---------- Cabecera y buscador ---------- */
 .cabecera, main { max-width: 1760px; margin: 0 auto;
@@ -51,7 +46,7 @@ body { padding-top: env(safe-area-inset-top); }
 h1 { font-size: 24px; white-space: nowrap; }
 .buscador { flex: 1; max-width: 760px; display: flex; align-items: center; background: var(--pared-clara);
   border: 2px solid transparent; border-radius: 14px; }
-.buscador:focus-within { border-color: var(--azul); }
+.buscador:focus-within { border-color: var(--accion); }
 .buscador input { flex: 1; min-width: 0; height: 48px; padding: 0 18px; border: 0; background: none; outline: 0;
   color: inherit; font: 17px var(--texto); appearance: none; }
 .buscador input::placeholder { color: var(--tinta-suave); opacity: 1; }
@@ -64,52 +59,50 @@ h1 { font-size: 24px; white-space: nowrap; }
   border-bottom: 4px solid transparent; }
 .recuento b { font-weight: 500; }
 .recuento.grande { font-size: clamp(38px, 4.4vw, 66px); color: var(--tinta); letter-spacing: -.01em; }
-.recuento:hover { color: var(--azul); }
-.recuento[aria-pressed="true"] { color: var(--tinta); border-bottom-color: var(--azul); }
+.recuento:hover { color: var(--accion); }
+.recuento[aria-pressed="true"] { color: var(--tinta); border-bottom-color: var(--accion); }
 .categorias { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 14px 0 22px; }
 .categoria { border: 0; background: none; padding: 5px 0; color: var(--tinta-suave); font-size: 15px; white-space: nowrap; }
-.categoria:hover { color: var(--azul); }
-.categoria[aria-pressed="true"] { color: var(--tinta); font-weight: 600; box-shadow: inset 0 -3px 0 var(--azul); }
+.categoria:hover { color: var(--accion); }
+.categoria[aria-pressed="true"] { color: var(--tinta); font-weight: 600; box-shadow: inset 0 -3px 0 var(--accion); }
 
-/* ---------- La tecla: siglas, estado y orden en una sola pieza ---------- */
-.tecla { position: relative; flex: none; width: 56px; height: 68px; padding: 0; border: 0; border-radius: 12px;
-  background: var(--pared-clara); color: var(--tinta-suave); box-shadow: 0 5px 0 var(--sombra-tecla);
-  font: 500 20px/1 var(--rotulo); display: grid; grid-template-rows: 1fr 24px; place-items: center; }
-.tecla > span { align-self: end; margin-bottom: 3px; }
-/* Símbolos de siempre en un interruptor: círculo apagado, raya encendido */
-.tecla::after { content: ""; width: 9px; height: 9px; border: 2px solid currentColor; border-radius: 50%; align-self: start; margin-top: 4px; }
-.tecla:hover { color: var(--azul); }
-.tecla:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--sombra-tecla); }
-.tecla[aria-checked="true"] { background: #fff3cb; color: var(--sobre-luz); transform: translateY(3px); box-shadow: 0 2px 0 #b98500; }
-.tecla[aria-checked="true"]::after { width: 0; height: 11px; border-width: 0 0 0 3px; border-radius: 0; }
-.tecla[aria-checked="true"]:hover { background: #fff; }
-.tecla.por-parar, .tecla.por-parar:hover { background: #b0203f; color: #fff; }
-.tecla:disabled, [aria-disabled="true"] { cursor: progress; opacity: .6; }
-/* Única animación: la tecla se va llenando de luz mientras la app arranca */
-.arrancando .tecla { color: var(--sobre-luz); background: linear-gradient(var(--luz), var(--luz)) bottom / 100% 35% no-repeat #fff3cb;
-  animation: encender 1.4s ease-in-out infinite alternate; }
-@keyframes encender { to { background-size: 100% 100%; } }
+/* ---------- El emoji de la app y el botón de arrancar y parar ---------- */
+.icono { flex: none; width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; font-size: 34px; line-height: 1;
+  background: var(--pared-clara); }
+.fila .icono { background: none; width: 48px; height: 48px; font-size: 32px; }
+.mando { flex: none; min-width: 46px; height: 46px; padding: 0 9px; border: 0; border-radius: 12px; background: none; color: inherit;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 14px; }
+.mando span { font-size: 27px; line-height: 1; }
+.mando:hover { background: color-mix(in srgb, var(--tinta) 12%, transparent); }
+.mando:active { transform: scale(.94); }
+.mando.por-parar, .mando.por-parar:hover { background: #b3202c; color: #fff; }
+.mando[aria-disabled="true"], button:disabled { cursor: progress; opacity: .6; }
+/* Única animación: el emoji late mientras la app arranca */
+.arrancando .icono { animation: encender .8s ease-in-out infinite alternate; }
+@keyframes encender { from { opacity: .45; } to { transform: scale(1.12); } }
 
-/* ---------- Lo encendido: una sola placa de luz con varias ventanas ---------- */
+/* ---------- Lo encendido: una placa partida en ventanas, cada una del color de su app ---------- */
 .placa { display: grid; gap: 3px; border-radius: var(--radio); overflow: hidden; }
 .ventanas { display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; }
-.luz { position: relative; flex: 1 1 calc(100% / var(--columnas, 4) - 3px); min-width: 0; background: var(--luz); color: var(--sobre-luz);
+.luz { position: relative; flex: 1 1 calc(100% / var(--columnas, 4) - 3px); min-width: 0; 
+  --fondo: color-mix(in oklab, var(--app, #777777) var(--tinte), var(--pared-clara)); background: var(--fondo);
   display: flex; flex-direction: column; padding: 22px 24px 16px; min-height: 224px; }
-.luz:hover { background: #ffd155; }
+.luz:hover { background: color-mix(in oklab, var(--app, #777777) 10%, var(--fondo)); }
 .luz-alto { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
-.luz .tecla, .luz .enlace { z-index: 1; }
+.luz-mandos { display: flex; align-items: center; gap: 6px; }
+.luz .mando, .luz .enlace { position: relative; z-index: 1; }
 .luz h2 { font-size: clamp(25px, 1.9vw, 32px); line-height: 1.08; overflow-wrap: anywhere; }
 .luz-entrar { color: inherit; text-decoration: none; }
 .luz-entrar:focus-visible { outline: 0; }
 .luz-entrar::after { content: ""; position: absolute; inset: 0; }           /* toda la ventana abre la app */
 .luz-entrar:focus-visible::after { outline: 4px solid; outline-offset: -8px; border-radius: 18px; }
-.luz-boton { font: 500 17px/1 var(--rotulo); background: var(--sobre-luz); color: #fff; border-radius: 10px; padding: 12px 16px; }
-.luz p { color: var(--sobre-luz-suave); margin: 7px 0 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.luz-pie { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; color: var(--sobre-luz-suave); }
-.luz .enlace { position: relative; color: var(--sobre-luz); }
+.luz-boton { font: 500 17px/1 var(--rotulo); background: var(--tinta); color: var(--pared); border-radius: 10px; padding: 14px 16px; }
+.luz p { color: color-mix(in srgb, var(--tinta) 82%, transparent); margin: 7px 0 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.luz-pie { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; color: color-mix(in srgb, var(--tinta) 82%, transparent); }
+.luz .enlace { position: relative; color: var(--tinta); }
 /* Servicios y bases de datos: encendidos, pero sin página que abrir */
-.luz.detras { flex: 1 1 calc(100% / var(--columnas-detras, 4) - 3px); background: var(--luz-baja); min-height: 0; flex-direction: row; align-items: center; gap: 16px; padding: 16px 24px 18px; }
-.luz.detras:hover { background: var(--luz-baja); }
+.luz.detras { flex: 1 1 calc(100% / var(--columnas-detras, 4) - 3px); min-height: 0; flex-direction: row; align-items: center; gap: 16px; padding: 16px 24px 18px; }
+.luz.detras:hover { background: var(--fondo); }
 .luz.detras h2 { font-size: 18px; line-height: 1.2; }
 .luz.detras .cuerpo { flex: 1; min-width: 0; }
 .luz.detras .luz-pie { margin-top: 2px; flex-wrap: wrap; gap: 0 14px; }
@@ -125,43 +118,43 @@ h1 { font-size: 24px; white-space: nowrap; }
 .fila p { color: var(--tinta-suave); font-size: 14px; margin: 3px 0 2px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .fila .fallo { color: var(--rojo); display: block; font-weight: 600; overflow-wrap: anywhere; }
 .acciones { display: flex; flex-wrap: wrap; gap: 0 20px; }
-.enlace { border: 0; background: none; padding: 6px 0; font-size: 14px; font-weight: 600; color: var(--azul); text-decoration: none; }
+.enlace { border: 0; background: none; padding: 6px 0; font-size: 14px; font-weight: 600; color: var(--accion); text-decoration: none; }
 .enlace:hover { text-decoration: underline; text-underline-offset: 3px; }
 .enlace.menor { color: var(--tinta-suave); font-weight: 400; }
-.luz .enlace.menor { color: var(--sobre-luz); }
-.destino { outline: 3px solid var(--azul); outline-offset: 6px; border-radius: 12px; }
+.luz .enlace.menor { color: var(--tinta); }
+.destino { outline: 3px solid var(--accion); outline-offset: 6px; border-radius: 12px; }
 .luz.destino { outline: 0; border-radius: 0; }
-.luz.destino::before { content: ""; position: absolute; inset: 7px; border: 3px solid var(--sobre-luz); border-radius: 19px; pointer-events: none; }
+.luz.destino::before { content: ""; position: absolute; inset: 7px; border: 3px solid var(--tinta); border-radius: 19px; pointer-events: none; }
 
 /* ---------- Webs publicadas ---------- */
 .publicadas { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 14px 56px; }
 .publicadas h2 { flex: 0 0 100%; margin-bottom: 0; }
 .publicada { max-width: 420px; color: inherit; text-decoration: none; }
-.publicada b { font: 500 18px/1.3 var(--rotulo); color: var(--azul); overflow-wrap: anywhere; }
+.publicada b { font: 500 18px/1.3 var(--rotulo); color: var(--accion); overflow-wrap: anywhere; }
 .publicada:hover b { text-decoration: underline; text-underline-offset: 4px; }
 .publicada span { display: block; color: var(--tinta-suave); font-size: 14px; }
 
 main { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
 .vacio { padding: 50px 0; font: 500 22px/1.3 var(--rotulo); color: var(--tinta-suave); }
-.boton { border: 0; border-radius: 10px; background: var(--azul); color: var(--pared); padding: 10px 16px; font-weight: 600; min-height: 44px; }
+.boton { border: 0; border-radius: 10px; background: var(--accion); color: var(--pared); padding: 10px 16px; font-weight: 600; min-height: 44px; }
 .boton:hover { filter: brightness(1.12); }
-.boton.suave { background: none; color: var(--azul); box-shadow: inset 0 0 0 2px var(--junta); }
+.boton.suave { background: none; color: var(--accion); box-shadow: inset 0 0 0 2px var(--junta); }
 .sin-servidor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; color: var(--rojo); font-weight: 600;
   border: 2px solid; border-radius: 14px; padding: 12px 16px; margin-bottom: 20px; }
 
 /* ---------- Aviso ---------- */
 .aviso { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20;
   width: max-content; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 18px; padding: 13px 20px; border-radius: 14px;
-  background: #17203b; color: #fff; box-shadow: 0 0 0 1px #54628f; visibility: hidden; }
+  background: #262626; color: #fff; box-shadow: 0 0 0 1px #5a5a5a; visibility: hidden; }
 .aviso.ver { visibility: visible; }
-.aviso button { border: 0; background: none; color: var(--luz); font-weight: 700; padding: 6px 0; white-space: nowrap; }
+.aviso button { border: 0; background: none; color: #fff; text-decoration: underline; text-underline-offset: 4px; font-weight: 700; padding: 6px 0; white-space: nowrap; }
 
 dialog .aviso { left: auto; right: 28px; transform: none; max-width: calc(min(580px, 100vw) - 56px); }
 
 /* ---------- Ficha: hoja a la derecha en el PC, desde abajo en el móvil ---------- */
 dialog { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(580px, 100vw); height: 100dvh; max-width: none; max-height: none; padding: 0;
   border: 0; background: var(--pared-clara); color: var(--tinta); }
-dialog::backdrop { background: rgba(10, 16, 36, .6); }
+dialog::backdrop { background: rgba(0, 0, 0, .6); }
 dialog[open] { display: flex; flex-direction: column; }
 .ficha-cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 24px 28px 16px; }
 .ficha-cabecera h2 { font-size: 30px; line-height: 1.1; overflow-wrap: anywhere; }
@@ -176,10 +169,10 @@ dialog[open] { display: flex; flex-direction: column; }
 .ajuste { display: flex; align-items: center; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--junta); }
 .ajuste div { flex: 1; }
 .ajuste small { display: block; font-size: 14px; color: var(--tinta-suave); }
-.ajuste .tecla { width: 52px; height: 52px; font-size: 16px; box-shadow: 0 4px 0 var(--sombra-tecla); background: var(--pared); }
-.ajuste .tecla[aria-checked="true"] { background: var(--luz); box-shadow: 0 2px 0 #b98500; }
+.interruptor { flex: none; width: 56px; height: 44px; border-radius: 10px; border: 2px solid var(--junta); background: none; font-weight: 600; }
+.interruptor[aria-checked="true"] { background: var(--tinta); color: var(--pared); border-color: var(--tinta); }
 .registro-cabecera { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-pre { margin: 0; padding: 16px; min-height: 120px; max-height: 46vh; overflow: auto; border-radius: 12px; background: #17203b; color: #edf1fb;
+pre { margin: 0; padding: 16px; min-height: 120px; max-height: 46vh; overflow: auto; border-radius: 12px; background: #151515; color: #f2f2f2;
   font: 13px/1.5 Consolas, ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 @media (max-width: 700px) {
@@ -196,8 +189,10 @@ pre { margin: 0; padding: 16px; min-height: 120px; max-height: 46vh; overflow: a
   .luz { flex-basis: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 12px; min-height: 0; padding: 14px 16px 16px; }
   .luz-alto { display: contents; }
   .luz h2 { font-size: 21px; grid-column: 2; grid-row: 1; }
-  .luz .tecla { grid-column: 1; grid-row: 1 / span 2; }
-  .luz-boton { grid-column: 3; grid-row: 1 / span 2; padding: 13px 12px; }
+  .luz .icono { grid-column: 1; grid-row: 1 / span 2; width: 52px; height: 52px; font-size: 30px; }
+  .luz-mandos { grid-column: 3; grid-row: 1 / span 2; gap: 2px; }
+  .luz-boton { padding: 14px 12px; }
+  .luz .mando.por-parar b { display: none; }
   .luz > p { display: none; }
   .luz-pie { grid-column: 2; grid-row: 2; justify-content: flex-start; flex-wrap: wrap; gap: 0 10px; font-size: 13px; }
   .luz.detras { flex-basis: 100%; display: flex; padding: 12px 16px 14px; }
@@ -210,5 +205,5 @@ pre { margin: 0; padding: 16px; min-height: 120px; max-height: 46vh; overflow: a
   .ficha-cabecera { padding: 20px 18px 12px; }
   .ficha-cuerpo { padding-left: 18px; padding-right: 18px; }
 }
-@media (prefers-reduced-motion: reduce) { .arrancando .tecla { animation: none; background-size: 100% 60%; } }
-@media (forced-colors: active) { .tecla, .luz { border: 1px solid; } }
+@media (prefers-reduced-motion: reduce) { .arrancando .icono { animation: none; } }
+@media (forced-colors: active) { .mando, .luz { border: 1px solid; } }
